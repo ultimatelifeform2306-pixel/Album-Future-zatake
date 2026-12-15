@@ -1624,3 +1624,5 @@ html.vd-open .vd-top { gap: 4px; }
 .vd-sl.paused .vd-sl-bar::before, .vd-sl.paused .vd-sl-bar i { height: 5px; }
 .vd-sl-yt { position: absolute; z-index: 3; left: 12px; top: calc(58px + env(safe-area-inset-top)); padding: 5px 10px; border-radius: 14px; background: rgba(0,0,0,.45); color: #fff; font: 600 12px system-ui, sans-serif; text-decoration: none; }
 .vd-sl-disc { display: none; }
+.pick-cover.single-eurostar img { object-position: 50% 32%; }
+.pick-cover.single-neh img { object-position: 50% 50%; }

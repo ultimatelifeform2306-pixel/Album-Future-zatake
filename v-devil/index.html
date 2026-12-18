@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Russo+One&family=VT323&display=swap">
-<link rel="stylesheet" href="general.css?v=20261215a">
+<link rel="stylesheet" href="general.css?v=20261218a">
 
 <!-- sign-in gate: nobody reaches the site without an account -->
 <div class="gate" id="gate">
@@ -4747,5 +4747,43 @@ document.querySelectorAll(".addon").forEach(el => el.querySelector(".addon-buy")
     if (e.key === "Escape" && !ask.hidden) { close(); return; }
     if (e.key === "Escape" && html.classList.contains("vd-open") && $("vd-player").hidden && $("vd-s").hidden) leave();
   });
+})();
+</script>
+<script>
+// ===== Snowfall over the galaxy background (behind the windows) =====
+(() => {
+  const cv = document.createElement("canvas"); cv.className = "snow"; cv.setAttribute("aria-hidden", "true");
+  document.body.prepend(cv);
+  const x = cv.getContext("2d"), still = matchMedia("(prefers-reduced-motion: reduce)");
+  let W = 0, H = 0, flakes = [], last = 0, raf = 0;
+  function size() {
+    const d = Math.min(2, devicePixelRatio || 1);
+    W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; x.setTransform(d, 0, 0, d, 0, 0);
+    const n = Math.round(Math.min(140, Math.max(45, W * H / 9000)));
+    while (flakes.length < n) flakes.push(flake(true));
+    flakes.length = n;
+  }
+  function flake(anywhere) {
+    const r = Math.random() * 2.6 + .7;
+    return { x: Math.random() * W, y: anywhere ? Math.random() * H : -6, r, vy: 18 + r * 14 + Math.random() * 12, sway: Math.random() * 1.5 + .4, ph: Math.random() * 6.3, a: .45 + Math.random() * .5, tint: Math.random() < .25 };
+  }
+  function draw(t) {
+    const dt = Math.min(.05, (t - (last || t)) / 1000); last = t;
+    x.clearRect(0, 0, W, H);
+    for (const f of flakes) {
+      f.y += f.vy * dt; f.ph += dt * f.sway; f.x += Math.sin(f.ph) * 12 * dt;
+      if (f.y > H + 6) Object.assign(f, flake(false));
+      if (f.x < -6) f.x = W + 6; else if (f.x > W + 6) f.x = -6;
+      x.globalAlpha = f.a; x.fillStyle = f.tint ? "#e3ccff" : "#ffffff";
+      x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.283); x.fill();
+      if (f.r > 2.4) { x.globalAlpha = f.a * .25; x.beginPath(); x.arc(f.x, f.y, f.r * 2.2, 0, 6.283); x.fill(); } // soft glow on the big ones
+    }
+    x.globalAlpha = 1;
+    raf = still.matches ? 0 : requestAnimationFrame(draw);
+  }
+  function start() { cancelAnimationFrame(raf); last = 0; if (still.matches) draw(performance.now()); else raf = requestAnimationFrame(draw); }
+  addEventListener("resize", size); size(); start();
+  document.addEventListener("visibilitychange", () => { if (document.hidden) cancelAnimationFrame(raf); else start(); });
+  still.addEventListener && still.addEventListener("change", start);
 })();
 </script>

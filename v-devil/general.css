@@ -1626,3 +1626,10 @@ html.vd-open .vd-top { gap: 4px; }
 .vd-sl-disc { display: none; }
 .pick-cover.single-eurostar img { object-position: 50% 32%; }
 .pick-cover.single-neh img { object-position: 50% 50%; }
+
+/* ===== Background: the purple galaxy, with snow falling over it ===== */
+html { background: #1a0838; }
+body { background: transparent; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background: linear-gradient(rgba(14,4,40,.28), rgba(14,4,40,.42)), url(bg-galaxy.jpg) center 45% / cover no-repeat, #1a0838; }
+.snow { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; image-rendering: auto; }

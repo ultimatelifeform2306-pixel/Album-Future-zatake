@@ -3269,7 +3269,16 @@ document.querySelectorAll(".addon").forEach(el => el.querySelector(".addon-buy")
   const cmtsOf = key => Object.entries(cmts).flatMap(([uid, d]) => (Array.isArray(d.items) ? d.items : []).filter(c => c && c.k === key && (typeof c.t === "string" || typeof c.a === "string")).map(c => ({ uid, id: String(c.id || uid + "-" + c.at), t: String(c.t || "").slice(0, 200), a: typeof c.a === "string" ? c.a : "", d: +c.d || 0, r: c.r ? String(c.r) : "", at: +c.at || 0 }))).sort((a, b) => a.at - b.at);
   // the creator's posts climb to 1M views and 100K likes over their first five minutes
   const RAMP = 5 * 60 * 1000, ramp = (at, top) => Math.round(top * Math.pow(Math.min(1, Math.max(0, Date.now() - at) / RAMP), .6));
-  const likesShown = p => (isOwnerId(p.uid) ? ramp(p.at, 100000) : 0) + likers(p.key).length;
+  // the creator's views: posts from 2025 (and before) take turns at 5M, 3M and 1.2M, oldest first; 2026 and new uploads get 1.1M. Likes are a tenth of the views.
+  const OLD_VIEWS = [5000000, 3000000, 1200000], NEW_VIEWS = 1100000;
+  const topViews = p => {
+    if (new Date(p.at).getFullYear() > 2025) return NEW_VIEWS;
+    const old = allPosts().filter(x => x.uid === p.uid && new Date(x.at).getFullYear() <= 2025).sort((a, b) => a.at - b.at);
+    const i = old.findIndex(x => x.key === p.key);
+    return OLD_VIEWS[(i < 0 ? 0 : i) % OLD_VIEWS.length];
+  };
+  const viewsShown = p => ramp(p.at, topViews(p));
+  const likesShown = p => (isOwnerId(p.uid) ? ramp(p.at, Math.round(topViews(p) / 10)) : 0) + likers(p.key).length;
   const iLike = key => !!(likes[me] && Array.isArray(likes[me].keys) && likes[me].keys.includes(key));
   // a post's date: "now / 5m / 3h" for fresh posts, "November 17" this year, "2026-11-17" from an older year
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -3323,7 +3332,7 @@ document.querySelectorAll(".addon").forEach(el => el.querySelector(".addon-buy")
   setInterval(() => { // keep the creator's counters climbing on screen
     if ($("yours").hidden || !allPosts().some(p => isOwnerId(p.uid))) return;
     document.querySelectorAll("[data-live-likes]").forEach(e => { const p = allPosts().find(p => p.key === e.dataset.liveLikes); if (p) e.textContent = fmt(likesShown(p)); });
-    document.querySelectorAll("[data-live-views]").forEach(e => { const p = allPosts().find(p => p.key === e.dataset.liveViews); if (p) e.textContent = fmt(ramp(p.at, 1000000)) + " views"; });
+    document.querySelectorAll("[data-live-views]").forEach(e => { const p = allPosts().find(p => p.key === e.dataset.liveViews); if (p) e.textContent = fmt(viewsShown(p)) + " views"; });
     if (viewing) fillView();
   }, 1000);
 
@@ -3371,7 +3380,7 @@ document.querySelectorAll(".addon").forEach(el => el.querySelector(".addon-buy")
     const lk = el("span", "ig-count", fmt(likesShown(p))); lk.dataset.liveLikes = p.key;
     const nc = cmtsOf(p.key).length;
     acts.append(like, lk, cm, el("span", "ig-count", isOwnerId(p.uid) ? "" : fmt(nc)));
-    if (isOwnerId(p.uid)) { const vw = el("span", "ig-views", fmt(ramp(p.at, 1000000)) + " views"); vw.dataset.liveViews = p.key; acts.append(vw); }
+    if (isOwnerId(p.uid)) { const vw = el("span", "ig-views", fmt(viewsShown(p)) + " views"); vw.dataset.liveViews = p.key; acts.append(vw); }
     art.append(head, box, acts);
     const fans = likers(p.key).filter(u => u !== p.uid);
     if (fans.length) { const f = fans[fans.length - 1], lb = el("p", "ig-likedby"); lb.append(avatar(f), document.createTextNode("Liked by "), el("strong", "", nameOf(f))); if (likesShown(p) > 1) lb.append(document.createTextNode(" and "), el("strong", "", "others")); art.append(lb); }
@@ -3461,7 +3470,7 @@ document.querySelectorAll(".addon").forEach(el => el.querySelector(".addon-buy")
       if (!theirs.length) g.append(el("p", "ig-empty", "No posts yet."));
       $("yrs-prof-posts").textContent = theirs.length;
       $("yrs-prof-likes").textContent = fmt(theirs.reduce((s, p) => s + likesShown(p), 0));
-      $("yrs-prof-views").textContent = fmt(theirs.reduce((s, p) => s + (isOwnerId(p.uid) ? ramp(p.at, 1000000) : 0), 0));
+      $("yrs-prof-views").textContent = fmt(theirs.reduce((s, p) => s + (isOwnerId(p.uid) ? viewsShown(p) : 0), 0));
     }
     if (viewing) fillView();
     if (csKey) renderComments();
@@ -3838,7 +3847,7 @@ document.querySelectorAll(".addon").forEach(el => el.querySelector(".addon-buy")
     const mine = iLike(p.key);
     $("yrs-v-like").textContent = mine ? "♥" : "♡"; $("yrs-v-like").classList.toggle("on", mine);
     $("yrs-v-likes").textContent = fmt(likesShown(p)) + " likes";
-    $("yrs-v-views").textContent = isOwnerId(p.uid) ? fmt(ramp(p.at, 1000000)) + " views" : "";
+    $("yrs-v-views").textContent = isOwnerId(p.uid) ? fmt(viewsShown(p)) + " views" : "";
     $("yrs-v-desc").textContent = p.desc || ""; $("yrs-v-date").textContent = dateLabel(p);
     $("yrs-v-mine").hidden = p.uid !== me;
     const creatorPost = isOwnerId(p.uid), n = cmtsOf(p.key).length;

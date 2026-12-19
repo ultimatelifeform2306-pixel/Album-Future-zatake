@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Russo+One&family=VT323&display=swap">
-<link rel="stylesheet" href="general.css?v=20261219a">
+<link rel="stylesheet" href="general.css?v=20261218a">
 
 <!-- sign-in gate: nobody reaches the site without an account -->
 <div class="gate" id="gate">
@@ -4371,14 +4371,10 @@ document.querySelectorAll(".addon").forEach(el => el.querySelector(".addon-buy")
 // ===== V-DEOS: the V-Devil video home (silver 16-bit, like a phone video app) =====
 (() => {
   const VIDEOS = [
-    { id: "album", src: "madara-album.mp4", poster: "vdeos-album.jpg", title: "Madara · Skull of Death (official album trailer)", views: 5000000, year: 2025, short: true, tags: "madara skull of death album trailer kenos" },
-    { id: "yt-C7e43p1oDuM", yt: "C7e43p1oDuM", url: "https://youtube.com/shorts/C7e43p1oDuM", poster: "https://i.ytimg.com/vi/C7e43p1oDuM/hqdefault.jpg", avatar: "https://i.ytimg.com/vi/C7e43p1oDuM/default.jpg", handle: "@alka92140", title: "Je dis à mon père que le Sénégal est re…", views: 1200000, year: 2025, short: true, tags: "senegal sénégal père shorts youtube alka" },
-    { id: "news", src: "madara-news.mp4", poster: "vdeos-news.jpg", title: "Madara wants to come back · V-Devil News", views: 3000000, year: 2025, short: true, tags: "madara news come back kenos v-devil" }
+    { id: "album", src: "madara-album.mp4", poster: "vdeos-album.jpg", title: "Madara · Skull of Death (official album trailer)", info: "V-Devil Production · 2026", short: true, tags: "madara skull of death album trailer kenos" },
+    { id: "yt-C7e43p1oDuM", yt: "C7e43p1oDuM", url: "https://youtube.com/shorts/C7e43p1oDuM", poster: "https://i.ytimg.com/vi/C7e43p1oDuM/hqdefault.jpg", avatar: "https://i.ytimg.com/vi/C7e43p1oDuM/default.jpg", handle: "@alka92140", title: "Je dis à mon père que le Sénégal est re…", info: "@alka92140 · YouTube Shorts", short: true, tags: "senegal sénégal père shorts youtube alka" },
+    { id: "news", src: "madara-news.mp4", poster: "vdeos-news.jpg", title: "Madara wants to come back · V-Devil News", info: "V-Devil Production · 2026", short: true, tags: "madara news come back kenos v-devil" }
   ];
-  // view counts: the 2025 videos have their own numbers; every new video gets 1.1M
-  const NEW_VIEWS = 1100000;
-  const fmtViews = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : n >= 1e3 ? Math.round(n / 1e3) + "K" : String(n);
-  VIDEOS.forEach(v => { if (!v.views) v.views = NEW_VIEWS; v.viewsTxt = fmtViews(v.views) + " views"; v.info = (v.handle || "V-Devil Production") + " · " + v.viewsTxt + " · " + (v.year || new Date().getFullYear()); });
   const sec = $("vdeos"), feat = $("vd-feat-v"), toastEl = $("vd-toast");
   let toastT = 0;
   const toast = t => { toastEl.textContent = t; toastEl.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { toastEl.hidden = true; }, 2200); };
@@ -4432,7 +4428,7 @@ document.querySelectorAll(".addon").forEach(el => el.querySelector(".addon-buy")
   function shortTile(v) {
     const b = mk("button", "vd-short"); b.type = "button";
     let vid; if (v.yt) { vid = mk("img"); vid.src = v.poster; vid.alt = ""; } else { vid = mk("video"); vid.src = v.src + "#t=1"; vid.muted = true; vid.playsInline = true; vid.preload = "metadata"; vid.poster = v.poster; }
-    b.append(vid, mk("span", "vd-short-dots", "⋮"), mk("span", "vd-short-t", v.title), mk("span", "vd-short-v", v.viewsTxt));
+    b.append(vid, mk("span", "vd-short-dots", "⋮"), mk("span", "vd-short-t", v.title));
     b.onclick = () => openShorts(v, b); return b;
   }
   function videoRow(v) {

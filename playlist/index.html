@@ -400,7 +400,7 @@ $('files').onchange=async e=>{
   for(let i=0;i<50&&!ready;i++)await sleep(200); // wait for the song list, so files find their titles
   for(const f of picked){
     const base=f.name.replace(/\.[^.]+$/,''),b=norm(base);
-    const s=songs.find(x=>x.file&&norm(x.file)===norm(f.name.slice(0,120)))||sorted().filter(x=>!files.has(x.id)&&norm(x.title)&&b.includes(norm(x.title))).sort((a,c)=>c.title.length-a.title.length)[0]||create(base.slice(0,60),view);
+    const s=songs.find(x=>x.file?norm(x.file)===norm(f.name.slice(0,120)):x.h&&x.h===code(f.name.slice(0,120)))||sorted().filter(x=>!files.has(x.id)&&norm(x.title)&&b.includes(norm(x.title))).sort((a,c)=>c.title.length-a.title.length)[0]||create(base.slice(0,60),view);
     await keep(s,f);
   }
 };
@@ -421,10 +421,18 @@ function remove(s){
 }
 
 /* the list (titles, lyrics, ticks) lives on this phone */
-const LIST='kenos-list';
+const LIST='kenos-list',NAMES={"p1-01": {"title": "New Danger", "part": 1, "n": 1, "made": false, "notes": "", "file": "", "h": 0}, "p1-02": {"title": "OFC", "part": 1, "n": 2, "made": false, "notes": "", "file": "", "h": 1425854914}, "p1-03": {"title": "5Am", "part": 1, "n": 3, "made": false, "notes": "", "file": "", "h": 1909607056}, "p1-04": {"title": "Sauce evil", "part": 1, "n": 4, "made": false, "notes": "", "file": "", "h": 2701438713}, "p1-05": {"title": "Two faces", "part": 1, "n": 5, "made": false, "notes": "", "file": "", "h": 1582536968}, "p1-06": {"title": "Les trois mousquetaires", "part": 1, "n": 6, "made": false, "notes": "", "file": "", "h": 845520386}, "p1-07": {"title": "DGAF", "part": 1, "n": 7, "made": false, "notes": "", "file": "", "h": 2968714457}, "p1-08": {"title": "7cents", "part": 1, "n": 8, "made": false, "notes": "", "file": "", "h": 0}, "p2-01": {"title": "Nation", "part": 2, "n": 1, "made": false, "notes": "", "file": "", "h": 2828273932}, "p2-02": {"title": "Mutual", "part": 2, "n": 2, "made": false, "notes": "", "file": "", "h": 68983483}, "p2-03": {"title": "Fora", "part": 2, "n": 3, "made": false, "notes": "", "file": "", "h": 1852070548}, "p2-04": {"title": "Sandopolis", "part": 2, "n": 4, "made": false, "notes": "", "file": "", "h": 2275942019}, "p2-05": {"title": "Foussa", "part": 2, "n": 5, "made": false, "notes": "", "file": "", "h": 1815509342}, "p2-06": {"title": "Sevenfuction", "part": 2, "n": 6, "made": false, "notes": "", "file": "", "h": 849949076}, "p2-07": {"title": "AKU-SHI-NA", "part": 2, "n": 7, "made": false, "notes": "", "file": "", "h": 515922391}, "p3-01": {"title": "Rich Pantin (Single)", "part": 3, "n": 1, "made": false, "notes": "", "file": "", "h": 1095993825}, "p3-02": {"title": "Question Myself", "part": 3, "n": 2, "made": false, "notes": "", "file": "", "h": 1902720801}, "p3-03": {"title": "Rotterdon", "part": 3, "n": 3, "made": false, "notes": "", "file": "", "h": 3839119033}, "p3-04": {"title": "Remorse", "part": 3, "n": 4, "made": false, "notes": "", "file": "", "h": 0}, "p4-01": {"title": "Shetterdam-26", "part": 4, "n": 1, "made": false, "notes": "", "file": "", "h": 0}, "p4-02": {"title": "Maddie Bag", "part": 4, "n": 2, "made": false, "notes": "", "file": "", "h": 3394395032}, "p4-03": {"title": "Loneliness", "part": 4, "n": 3, "made": false, "notes": "", "file": "", "h": 2970141517}, "p4-04": {"title": "Rai n Mood", "part": 4, "n": 4, "made": false, "notes": "", "file": "", "h": 108168719}, "p4-05": {"title": "Big Boss", "part": 4, "n": 7, "made": false, "notes": "", "file": "", "h": 1406602355}, "p5-03": {"title": "Terminal back", "part": 5, "n": 1, "made": false, "notes": "", "file": "", "h": 735333601}, "smy6s4fyqj6or": {"title": "SCOTT SEWI", "part": 5, "n": 2, "made": false, "notes": "", "file": "", "h": 2142229830}};
+const code=t=>{let x=5381;for(const c of norm(t))x=(Math.imul(x,33)^c.charCodeAt(0))>>>0;return x};
 const local=(()=>{
   let data={},cb=null;
   try{data=JSON.parse(localStorage.getItem(LIST))||{}}catch(e){}
+  try{ // first start: put in the song names that are not there yet
+    if(!localStorage.getItem('kenos-names')){
+      const have=new Set(Object.values(data).map(v=>norm(v.title)));
+      for(const [id,v] of Object.entries(NAMES))if(!data[id]&&!have.has(norm(v.title)))data[id]=v;
+      localStorage.setItem(LIST,JSON.stringify(data));localStorage.setItem('kenos-names',1);
+    }
+  }catch(e){}
   const tell=()=>cb?.({docs:Object.entries(data).map(([id,v])=>({id,data:()=>v}))});
   const save=()=>{localStorage.setItem(LIST,JSON.stringify(data));tell()};
   return {all:()=>data,replace:d=>{data=d;save()},
@@ -449,7 +457,11 @@ $('backup').onclick=async()=>{
 const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 if(!standalone&&!sessionStorage.getItem('anyway')){document.documentElement.classList.add('web');$('install').hidden=false}
 $('anyway').onclick=()=>{sessionStorage.setItem('anyway',1);document.documentElement.classList.remove('web');$('install').hidden=true};
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
+if('serviceWorker' in navigator){
+  const had=navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&audio.paused)location.reload()}); // show a new version at once
+  navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
+}
 navigator.storage?.persist?.().catch(()=>{});
 
 /* start */
@@ -464,7 +476,7 @@ use('db').then(d=>{
   db.collection('songs').onSnapshot(sn=>{
     clearTimeout(slow);const first=!ready;if(first)problem='';ready=true;
     const old=new Map(songs.map(s=>[s.id,s]));
-    songs=sn.docs.map(x=>{const v=x.data(),id=x.id,o=old.get(id),m={id,title:String(v.title||'Untitled'),part:ALBUMS[v.part-1]?v.part:1,n:+v.n||0,made:!!v.made,notes:String(v.notes||''),file:String(v.file||'')};
+    songs=sn.docs.map(x=>{const v=x.data(),id=x.id,o=old.get(id),m={id,title:String(v.title||'Untitled'),part:ALBUMS[v.part-1]?v.part:1,n:+v.n||0,made:!!v.made,notes:String(v.notes||''),file:String(v.file||''),h:+v.h||0};
       if(o&&timers['t'+id])m.title=o.title;if(o&&timers['n'+id])m.notes=o.notes;return m});
     if(first&&crash)db.doc('diag/last').set({...crash,agent:navigator.userAgent.slice(0,200)}).catch(()=>{});
     if(first)for(const [p,d] of waiting){ // made while connecting

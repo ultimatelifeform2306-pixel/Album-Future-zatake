@@ -134,6 +134,26 @@ main{padding-bottom:90px}
   <div class="acts" style="margin-top:16px"><button class="line" id="restore">Restore my list</button><button class="line" id="backup">Save a backup</button></div>
   <input type="file" id="listfile" accept=".json,application/json" hidden>
 </main>
+<style>
+#full{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000;color:#fff;overflow:hidden}
+#full[open]{display:grid;grid-template-rows:auto 1fr auto;position:fixed;inset:0}
+#full>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#full::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(#0006,#0000 18%,#000a 42%,#000a 60%,#0003 74%,#000d)}
+#full>div{position:relative;z-index:2;padding:16px 20px}
+#fclose{width:48px;height:48px;display:grid;place-items:center;background:#0009;border-radius:50%;margin-left:auto}
+.mid{align-self:center;text-align:center;text-shadow:0 2px 14px #000,0 0 3px #000}
+.mid h2{font-size:clamp(50px,16vw,104px);line-height:.95;margin:0;overflow-wrap:anywhere;text-wrap:balance}
+.mid p{font:clamp(25px,7vw,40px)/1.1 Jersey,sans-serif;margin:14px 0 0;color:#fff;color:color-mix(in srgb,var(--bolt) 40%,#fff)}
+#full .keys{justify-content:center;gap:22px;margin:10px 0 max(14px,env(safe-area-inset-bottom))}
+#full .keys button{width:60px;height:60px;border-color:#fff8;background:#0007}
+#full #fplay{width:76px;height:76px;background:#fff;color:#000;border-radius:50%}
+</style>
+<dialog id="full" aria-label="Song playing"><img alt="">
+  <div><button id="fclose" aria-label="Close and go back to the playlist"><svg width="22" height="22" viewBox="0 0 20 20"><path d="M2 6l2-2 6 6 6-6 2 2-8 8z"/></svg></button></div>
+  <div class="mid"><h2 id="fname"></h2><p id="falbum"></p></div>
+  <div><div class="seek"><span id="fcur">0:00</span><input type="range" id="fpos" min="0" max="1000" value="0" aria-label="Position in the song"><span id="fdur">0:00</span></div>
+  <div class="keys"><button class="sq" id="fprev" aria-label="Previous song"><svg width="22" height="22" viewBox="0 0 20 20"><path d="M3 3h3v14H3zM17 3v14L7 10z"/></svg></button><button class="sq" id="fplay" aria-label="Pause"></button><button class="sq" id="fnext" aria-label="Next song"><svg width="22" height="22" viewBox="0 0 20 20"><path d="M14 3h3v14h-3zM3 3l10 7-10 7z"/></svg></button></div></div>
+</dialog>
 <div id="toast" role="status" hidden><span></span><button type="button">Undo</button></div>
 <input type="file" id="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.flac,.aif,.aiff,.caf" hidden>
 <input type="file" id="files" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.flac,.aif,.aiff,.caf" multiple hidden>
@@ -146,11 +166,11 @@ const PLAY='<svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 2l14 8-1
 const PAUSE='<svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg>';
 const ARTIST='Kenos';
 const ALBUMS=[
-  {part:1,title:'New Danger',second:'Part 1',tag:'2025 Album',img:'newdanger-cover.jpg',square:true,bolt:'#a46bff',font:'Jersey'},
-  {part:2,title:'New Danger',second:'Part 2',tag:'Deb 2026 album',img:'newdanger-cover.jpg',square:true,bolt:'#a46bff',font:'Jersey'},
-  {part:3,title:'Panel Sewi',second:'Sigmatiserie Vol.1',tag:'Late 2026 album',img:'vol1-cover.jpg',whole:true,bolt:'#ff5fa8',font:'Jersey'},
-  {part:4,title:'Panel Sewi',second:'Sigmatiserie Vol.2',tag:'Late 2026 album',img:'vol2-cover.jpg',own:true,bolt:'#fbbfdc',font:'Gothic'},
-  {part:5,title:'Panel Sewi',second:'Vol.2 Bonus',tag:'2027 bonus track',img:'bonus.jpg',bolt:'#b9a0ff',font:'Gothic'}];
+  {part:1,title:'New Danger',second:'Part 1',tag:'2025 Album',img:'newdanger-cover.jpg',full:'full-nd.jpg',at:'48%',square:true,bolt:'#a46bff',font:'Jersey'},
+  {part:2,title:'New Danger',second:'Part 2',tag:'Deb 2026 album',img:'newdanger-cover.jpg',full:'full-nd.jpg',at:'48%',square:true,bolt:'#a46bff',font:'Jersey'},
+  {part:3,title:'Panel Sewi',second:'Sigmatiserie Vol.1',tag:'Late 2026 album',img:'vol1-cover.jpg',full:'full-v1.jpg',at:'66%',whole:true,bolt:'#ff5fa8',font:'Jersey'},
+  {part:4,title:'Panel Sewi',second:'Sigmatiserie Vol.2',tag:'Late 2026 album',img:'vol2-cover.jpg',full:'full-v2.jpg',at:'74%',own:true,bolt:'#fbbfdc',font:'Gothic'},
+  {part:5,title:'Panel Sewi',second:'Vol.2 Bonus',tag:'2027 bonus track',img:'bonus.jpg',full:'bonus.jpg',at:'52%',bolt:'#b9a0ff',font:'Gothic'}];
 let view=1,mix=false,order=[],crash=null;
 try{crash=JSON.parse(localStorage.getItem('step'));for(const k of ['step','sky','level'])localStorage.removeItem(k)}catch(e){}
 try{view=+localStorage.getItem('album')||1}catch(e){}
@@ -230,7 +250,7 @@ function draw(){
   const on=!audio.paused&&live;
   $('set').classList.toggle('on',!!on&&songs.find(x=>x.id===live)?.part===view);$('play').innerHTML=on?PAUSE:PLAY;$('play').setAttribute('aria-label',on?'Pause':'Play');
   $('many').classList.toggle('need',!files.size);
-  status();paintAll();
+  status();paintAll();drawFull();
 }
 
 /* sleeves */
@@ -312,10 +332,10 @@ function nowPlaying(s){
     navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:ARTIST,album:al.title+' '+al.second,artwork:src?[{src,sizes:'512x512',type:'image/jpeg'}]:[]});
   }catch(e){}
 }
-if('mediaSession' in navigator)for(const [k,f] of [['play',()=>live&&start(live)],['pause',()=>audio.pause()],['previoustrack',()=>skip(-1)],['nexttrack',()=>skip(1)],['seekto',e=>{audio.currentTime=e.seekTime}]])
+if('mediaSession' in navigator)for(const [k,f] of [['play',()=>live&&start(live,true)],['pause',()=>audio.pause()],['previoustrack',()=>skip(-1,true)],['nexttrack',()=>skip(1,true)],['seekto',e=>{audio.currentTime=e.seekTime}]])
   try{navigator.mediaSession.setActionHandler(k,f)}catch(e){}
 let turn=0;
-async function start(id){
+async function start(id,auto){
   const s=songs.find(x=>x.id===id),my=++turn;
   problem='';
   if(live!==id){
@@ -333,6 +353,7 @@ async function start(id){
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){} // sound even with the silent switch on
   audio.muted=false;audio.volume=1;
   step('starting',s);nowPlaying(s);show(s.part);
+  if(!auto)openFull();
   audio.play().catch(e=>{
     stepDone();
     if(e.name==='AbortError')return;
@@ -353,15 +374,36 @@ $('mix').onclick=()=>{
   draw();
 };
 const noAudio=()=>{const a=ALBUMS[view-1];problem='No song to play in '+a.title+' '+a.second+' yet. Tap a song to choose its file.';status();$('status').scrollIntoView({block:'nearest'})};
-function skip(d){const l=loaded();if(!l.length)return noAudio();const i=l.findIndex(s=>s.id===live);start(l[(i+d+l.length)%l.length].id)}
-function toggle(){if(live&&files.has(live))audio.paused?start(live):audio.pause();else{const f=!mix&&loaded().find(s=>s.part===view);f?start(f.id):mix?skip(1):noAudio()}}
+function skip(d,auto){const l=loaded();if(!l.length)return noAudio();const i=l.findIndex(s=>s.id===live);start(l[(i+d+l.length)%l.length].id,auto)}
+function toggle(){if(live&&files.has(live))audio.paused?start(live,full.open):audio.pause();else{const f=!mix&&loaded().find(s=>s.part===view);f?start(f.id):mix?skip(1):noAudio()}}
 $('play').onclick=$('disc').onclick=toggle;$('next').onclick=()=>skip(1);$('prev').onclick=()=>skip(live?-1:1);
 audio.onplay=audio.onpause=draw;
 audio.addEventListener('playing',()=>{if(live)nowPlaying(songs.find(x=>x.id===live))});
-audio.onended=()=>{if(!live)return;const l=loaded(),i=l.findIndex(s=>s.id===live);if(l[i+1])start(l[i+1].id);else{live=null;draw()}};
-audio.ontimeupdate=()=>{$('cur').textContent=mmss(audio.currentTime);$('dur').textContent=mmss(audio.duration);if(!dragging&&audio.duration)$('pos').value=audio.currentTime/audio.duration*1000};
+audio.onended=()=>{if(!live)return;const l=loaded(),i=l.findIndex(s=>s.id===live);if(l[i+1])start(l[i+1].id,true);else{live=null;draw()}};
+audio.ontimeupdate=()=>{$('cur').textContent=mmss(audio.currentTime);$('dur').textContent=mmss(audio.duration);$('fcur').textContent=mmss(audio.currentTime);$('fdur').textContent=mmss(audio.duration);if(!dragging&&audio.duration)$('pos').value=$('fpos').value=audio.currentTime/audio.duration*1000};
 audio.onloadedmetadata=()=>{$('pos').disabled=!isFinite(audio.duration);audio.ontimeupdate()};
 $('pos').oninput=()=>{dragging=true};$('pos').onchange=e=>{dragging=false;if(audio.duration)audio.currentTime=e.target.value/1000*audio.duration};
+
+/* full screen: the cover of the song that plays, its name and album in the middle */
+const full=$('full');
+function drawFull(){
+  const s=songs.find(x=>x.id===live);
+  if(!s){if(full.open&&audio.paused)full.close();return}
+  const al=ALBUMS[s.part-1],img=full.querySelector('img');
+  if(img.getAttribute('src')!==al.full){img.src=al.full;img.style.objectPosition=al.at+' 50%'}
+  full.style.setProperty('--bolt',al.bolt);
+  $('fname').style.fontFamily=al.font+',Jersey,sans-serif';
+  $('fname').textContent=s.title;$('falbum').textContent=al.title+' '+al.second;
+  $('fplay').innerHTML=audio.paused?PLAY:PAUSE;$('fplay').setAttribute('aria-label',audio.paused?'Play':'Pause');
+}
+function openFull(){drawFull();if(live&&!full.open)full.showModal()}
+$('fclose').onclick=()=>full.close();
+$('fplay').onclick=()=>toggle();$('fprev').onclick=()=>skip(-1);$('fnext').onclick=()=>skip(1);
+$('fpos').oninput=$('pos').oninput;$('fpos').onchange=$('pos').onchange;
+let pullY=null; // pull down to close
+full.addEventListener('touchstart',e=>{pullY=e.target.closest('input')?null:e.touches[0].clientY},{passive:true});
+full.addEventListener('touchend',e=>{if(pullY!==null&&e.changedTouches[0].clientY-pullY>90)full.close();pullY=null},{passive:true});
+$('cover').onclick=()=>{if(live)openFull()};
 
 /* crash note: the last step is written down before it runs, so a crash can be found on the next visit */
 let safe=0,bytes=0;

@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kenos playlist</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kenos">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#000000">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Jersey;src:url(jersey.woff2) format("woff2")}
+@font-face{font-family:Gothic;src:url(gothic.woff2) format("woff2")}
+@font-face{font-family:Barlow;src:url(barlow.woff2) format("woff2")}
+:root{color-scheme:dark;--ink:#f3edff;--soft:#b3a4d6;--bolt:#b57bff;--line:#2b2140}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{--img:url(storm.jpg);--disp:Jersey}
+body.a1,body.a2{--disc:url(newdanger-disc.jpg);--bolt:#a46bff}
+body.a3{--img:linear-gradient(#3B06C1,#3B06C1);--disc:url(vol1-disc.jpg);--bolt:#ff5fa8}body.a4{--img:url(vol2-sky.jpg);--disc:url(vol2-disc.jpg);--bolt:#fbbfdc;--disp:Gothic}body.a5{--img:url(bonus.jpg);--bolt:#b9a0ff;--disp:Gothic}
+h1{font-family:var(--disp),Jersey,sans-serif!important}
+body{margin:0;background:#000;color:var(--ink);font:17px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.t{font-family:Jersey,Barlow,sans-serif;font-weight:400;line-height:1}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;background:none;cursor:pointer;border-radius:4px}
+input,textarea,select{background:#0c0814;border:1px solid var(--line);border-radius:4px;padding:10px 12px;min-height:44px;width:100%}
+:focus-visible{outline:2px solid var(--bolt);outline-offset:2px}
+.main{background:var(--ink);color:#000;padding:0 18px}
+.line{border:1px solid #5a4390;padding:0 16px}
+svg{display:block;fill:currentColor}
+.wrap{max-width:760px;margin:auto;padding-inline:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#install{max-width:520px;margin:auto;padding:40px 20px;text-align:center}
+#install img{width:150px;height:150px;border-radius:32px}
+#install h1{font-size:44px;margin:20px 0 8px}
+#install ol{border:0;text-align:left;list-style:decimal;padding-left:26px;margin:24px 0;font-size:19px}
+#install li{border:0;padding:8px 0}
+.web .hero,.web main{display:none}
+</style>
+<section id="install" hidden><img src="icon-512.png" alt=""><h1>Kenos playlist</h1><p>Put it on your Home Screen. Then it works without internet and keeps your music.</p>
+<ol><li>In Safari, tap the Share button (the square with an arrow)</li><li>Tap Add to Home Screen, then Add</li><li>Open Kenos from your Home Screen</li></ol>
+<p class="hint">Add your music only in the Home Screen app. Music added here in the browser would not follow.</p>
+<button class="line" id="anyway">Use it here anyway</button></section>
+
+<style>
+.hero{position:relative;padding:28px 0 8px}
+.hero::before{content:"";position:absolute;inset:0 0 auto;height:min(78vw,560px);background:linear-gradient(#0000 45%,#000),var(--img) 50% 12%/cover;z-index:-1}
+.set{position:relative;width:min(100%,520px);aspect-ratio:1.42;margin:0 auto}
+.sleeve{position:absolute;left:0;top:0;height:100%;aspect-ratio:1;background:#000;box-shadow:10px 0 24px #000c}
+.sleeve canvas{width:100%;height:100%;display:block}
+.disc{position:absolute;right:0;top:4%;height:92%;aspect-ratio:1;padding:0;border-radius:50%;background:#000;overflow:hidden}
+.spin{position:absolute;inset:0;border-radius:50%;background:var(--disc,var(--img)) 50% 30%/cover;border:3px solid #cdb6ff;animation:r 5s linear infinite paused}
+.on .spin{animation-play-state:running}
+@keyframes r{to{transform:rotate(1turn)}}
+
+.shine{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,#fff0 0 8%,#fff5 13%,#fff0 19% 56%,#fff4 62%,#fff0 69%)}
+.hub{position:absolute;inset:36%;border-radius:50%;background:#000;border:6px solid #8b62d9}
+.now{padding-top:20px}
+.now h1{font-size:38px;margin:0}
+.now .tag{color:var(--bolt);font:28px/1.1 Jersey,sans-serif;margin:4px 0 6px}
+#albums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start;gap:8px;margin-top:22px}
+#albums button{padding:0 0 6px;text-align:left;display:block;font:16px/1.05 Jersey,sans-serif;color:var(--soft)}
+#albums canvas{width:100%;aspect-ratio:1;display:block;margin-bottom:6px;border:2px solid #2b2140}
+#albums [aria-pressed=true]{color:var(--ink)}#albums [aria-pressed=true] canvas{border-color:var(--bolt)}
+.line[aria-pressed=true]{background:var(--bolt);color:#000;border-color:var(--bolt)}
+.now p{margin:4px 0 12px;color:var(--soft)}
+.seek{display:flex;gap:10px;align-items:center;font-size:15px;font-variant-numeric:tabular-nums}
+.seek input{padding:0;border:0;background:none;accent-color:var(--bolt)}
+.keys{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.sq{width:48px;height:48px;display:grid;place-items:center;border:1px solid #5a4390;flex:none}
+#play{background:var(--ink);color:#000;border:0}
+</style>
+<style>
+/* Big Boss: the pink sky turns blue in 10 seconds, then night falls and the stars come out */
+</style>
+<header class="hero"><div class="wrap">
+  <div class="set" id="set">
+    <button class="disc" id="disc" aria-label="Play or pause the disc"><span class="spin"></span><span class="shine"></span><span class="hub"></span></button>
+    <div class="sleeve"><canvas id="cover" width="900" height="900" role="img" aria-label="Album cover with the tracklist"></canvas></div>
+  </div>
+  <div class="now">
+    <h1 id="name">New Danger Part 1</h1>
+    <p class="tag" id="tag">2025 Album</p>
+    <p id="status" role="status">Loading your songs…</p>
+    <div class="seek"><span id="cur">0:00</span><input type="range" id="pos" min="0" max="1000" value="0" aria-label="Position in the song" disabled><span id="dur">0:00</span></div>
+    <div class="keys">
+      <button class="sq" id="prev" aria-label="Previous song"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 3h3v14H3zM17 3v14L7 10z"/></svg></button>
+      <button class="sq" id="play" aria-label="Play"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 2l14 8-14 8z"/></svg></button>
+      <button class="sq" id="next" aria-label="Next song"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M14 3h3v14h-3zM3 3l10 7-10 7z"/></svg></button>
+      <button class="line" id="mix" aria-pressed="false">Mix all</button>
+      <button class="line" id="many">Add music</button>
+    </div>
+    <div id="albums" role="group" aria-label="Albums"></div>
+  </div>
+</div></header>
+
+<style>
+.list h2{font-size:34px;margin:36px 0 6px}
+ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+li{border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:26px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0}
+.no{color:var(--soft);font-size:15px;text-align:right}
+.open{text-align:left;padding:4px 0;display:block}
+.open .t{font-size:28px;display:block;overflow-wrap:anywhere}
+.sub{font-size:15px;color:var(--soft);display:block;overflow-wrap:anywhere}
+.go.empty{opacity:.45}
+#many.need{background:var(--bolt);color:#000;border-color:var(--bolt)}
+.live .t{color:var(--bolt)}
+.made{display:grid;place-items:center;width:44px;height:44px;cursor:pointer}
+.made input{appearance:none;width:26px;height:26px;min-height:0;padding:0;border:2px solid #7d5fc0;border-radius:2px;cursor:pointer;background:none}
+.made input:checked{background:var(--bolt) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10l4 4 8-9' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E") center/20px no-repeat;border-color:var(--bolt)}
+.edit{display:grid;gap:10px;padding:4px 0 18px 36px}
+.edit textarea{min-height:120px;resize:vertical}
+.edit label{display:grid;gap:4px;font-size:15px;color:var(--soft)}
+.edit label>*{font-size:17px;color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:28px}
+.hint{color:var(--soft);font-size:15px;max-width:60ch}
+main{padding-bottom:90px}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:480px;margin:auto;background:#24183d;border:1px solid #7d5fc0;border-radius:4px;padding:6px 8px 6px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+#toast button{color:var(--bolt);padding:0 12px}
+</style>
+<main class="wrap list">
+  <h2>Songs</h2><ol id="list"></ol>
+  <form id="add">
+    <input id="new-title" aria-label="New song title" placeholder="New song title" maxlength="60" autocomplete="off">
+    <button class="main">Add title</button>
+  </form>
+  <p class="hint">Tap an album cover to see its songs. Tick a song when it is made. Tap its title to write lyrics or ideas. Everything is saved in this app on this phone and works without internet. Keep your original files, and save a backup of your lyrics from time to time. To load many songs at once, tap "Add music" and select them all.</p>
+  <div class="acts" style="margin-top:16px"><button class="line" id="restore">Restore my list</button><button class="line" id="backup">Save a backup</button></div>
+  <input type="file" id="listfile" accept=".json,application/json" hidden>
+</main>
+<div id="toast" role="status" hidden><span></span><button type="button">Undo</button></div>
+<input type="file" id="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.flac,.aif,.aiff,.caf" hidden>
+<input type="file" id="files" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.flac,.aif,.aiff,.caf" multiple hidden>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
+const PLAY='<svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 2l14 8-14 8z"/></svg>';
+const PAUSE='<svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg>';
+const ARTIST='Kenos';
+const ALBUMS=[
+  {part:1,title:'New Danger',second:'Part 1',tag:'2025 Album',img:'newdanger-cover.jpg',square:true,bolt:'#a46bff',font:'Jersey'},
+  {part:2,title:'New Danger',second:'Part 2',tag:'Deb 2026 album',img:'newdanger-cover.jpg',square:true,bolt:'#a46bff',font:'Jersey'},
+  {part:3,title:'Panel Sewi',second:'Sigmatiserie Vol.1',tag:'Late 2026 album',img:'vol1-cover.jpg',whole:true,bolt:'#ff5fa8',font:'Jersey'},
+  {part:4,title:'Panel Sewi',second:'Sigmatiserie Vol.2',tag:'Late 2026 album',img:'vol2-cover.jpg',own:true,bolt:'#fbbfdc',font:'Gothic'},
+  {part:5,title:'Panel Sewi',second:'Vol.2 Bonus',tag:'2027 bonus track',img:'bonus.jpg',bolt:'#b9a0ff',font:'Gothic'}];
+let view=1,mix=false,order=[],crash=null;
+try{crash=JSON.parse(localStorage.getItem('step'));for(const k of ['step','sky','level'])localStorage.removeItem(k)}catch(e){}
+try{view=+localStorage.getItem('album')||1}catch(e){}
+if(!ALBUMS[view-1])view=1;
+const show=p=>{if(view===p)return;view=p;problem='';openId=null;try{localStorage.setItem('album',p)}catch(e){}draw()};
+let db=null,songs=[],ready=false,problem='';
+const audio=new Audio(),files=new Map(),rows=new Map(),timers={};
+let live=null,url=null,target=null,openId=null,dragging=false;
+
+/* audio files: this browser only. Saved as plain bytes (ArrayBuffer), never as Blob or File: reading those back crashes the page on iPhone.
+   The older store 'playlist-disc' holds such files, so it is never opened. */
+let idb=null;
+const idbReady=new Promise(res=>{try{const q=indexedDB.open('playlist-bytes',1);q.onupgradeneeded=()=>q.result.createObjectStore('audio');q.onsuccess=()=>{idb=q.result;res()};q.onerror=q.onblocked=()=>res()}catch(e){res()}});
+const idbDo=(mode,fn)=>new Promise((res,rej)=>{if(!idb)return rej(Error('no storage'));const t=idb.transaction('audio',mode),r=fn(t.objectStore('audio'));t.oncomplete=()=>res(r.result);t.onerror=t.onabort=()=>rej(t.error)});
+
+/* saved list */
+const sorted=()=>[...songs].sort((a,b)=>a.part-b.part||a.n-b.n);
+const strip=({id,...d})=>d;
+let queue=Promise.resolve();
+const waiting=new Map();
+const write=(path,data)=>{if(!db||!ready){waiting.set(path,data);return}queue=queue.then(()=>data?db.doc(path).set(data):db.doc(path).delete()).then(()=>{problem=''},()=>{problem='Not saved. Check your connection and try again.'}).then(status)};
+const put=(s,ch)=>{Object.assign(s,ch);write('songs/'+s.id,strip(s));draw()};
+const later=(k,fn)=>{clearTimeout(timers[k]);timers[k]=setTimeout(()=>{delete timers[k];fn()},600)};
+
+function status(){
+  const mine=songs.filter(x=>x.part===view),made=mine.filter(x=>x.made).length,s=songs.find(x=>x.id===live);
+  $('status').textContent=problem||(!ready&&!songs.length?'Loading your songs…':s?'In the player: '+s.title:mine.length?made+' of '+mine.length+' songs made, '+mine.filter(x=>files.has(x.id)).length+' in the disc':'No songs yet. Add the first title below.');
+}
+function sub(s){const p=[];if(files.has(s.id))p.push(s.file||'In the disc');else p.push('Tap ▶ to choose the file');if(s.notes)p.push('has notes');return p.join(', ')}
+
+function makeRow(s){
+  const li=document.createElement('li'),id=s.id;
+  li.innerHTML=`<div class="row"><span class="no"></span><button class="open"><span class="t"></span><span class="sub"></span></button><button class="sq go"></button><label class="made"><input type="checkbox"></label></div>
+  <div class="edit" hidden><label>Title<input class="et" maxlength="60" autocomplete="off"></label><label>Lyrics and ideas<textarea class="en"></textarea></label>
+  <label>Album<select class="part">${ALBUMS.map(a=>`<option value="${a.part}">${a.title} ${a.second}</option>`).join('')}</select></label>
+  <div class="acts"><button class="line up">Move up</button><button class="line down">Move down</button><button class="line swap">Choose audio file</button><button class="line del">Remove</button></div></div>`;
+  const q=c=>li.querySelector(c),me=()=>songs.find(x=>x.id===id);
+  q('.open').onclick=()=>{openId=openId===id?null:id;draw()};
+  q('.go').onclick=()=>files.has(id)?(live===id&&!audio.paused?audio.pause():start(id)):pick(id); // no sound yet: straight to the files, for this song
+  q('.made input').onchange=e=>put(me(),{made:e.target.checked});
+  q('.et').oninput=e=>{const v=e.target.value.trim();if(v){me().title=v;draw();later('t'+id,()=>me()&&put(me(),{}))}};
+  q('.en').oninput=e=>{me().notes=e.target.value;later('n'+id,()=>me()&&put(me(),{}))};
+  q('.up').onclick=()=>move(me(),-1);q('.down').onclick=()=>move(me(),1);
+  q('.part').onchange=e=>{const p=+e.target.value;put(me(),{part:p,n:nextN(p)})};
+  q('.swap').onclick=()=>pick(id);q('.del').onclick=()=>remove(me());
+  return li;
+}
+function move(s,d){const l=sorted().filter(x=>x.part===s.part),o=l[l.indexOf(s)+d];if(!o)return;const n=s.n;put(s,{n:o.n});put(o,{n})}
+const nextN=p=>Math.max(0,...songs.filter(s=>s.part===p).map(s=>s.n))+1;
+
+function draw(){
+  const all=sorted();
+  for(const [id,li] of rows){const s=songs.find(s=>s.id===id);if(!s||s.part!==view){li.remove();if(!s)rows.delete(id)}}
+  {
+    const p=view,ol=$('list'),mine=all.filter(s=>s.part===p);
+    mine.forEach((s,i)=>{
+      if(!rows.has(s.id))rows.set(s.id,makeRow(s));
+      const li=rows.get(s.id),q=c=>li.querySelector(c),has=files.has(s.id),on=live===s.id&&!audio.paused;
+      if(ol.children[i]!==li)ol.insertBefore(li,ol.children[i]||null);
+      li.className=live===s.id?'live':'';
+      q('.no').textContent=i+1;q('.t').textContent=s.title;q('.sub').textContent=sub(s);
+      const icon=on?'pause':'play',g=q('.go');g.classList.toggle('empty',!has);
+      if(g.dataset.i!==icon){g.dataset.i=icon;g.innerHTML={pause:PAUSE,play:PLAY}[icon]}
+      g.setAttribute('aria-label',(on?'Pause ':'Play ')+s.title);
+      const c=q('.made input');c.checked=!!s.made;c.setAttribute('aria-label',s.title+' is made');
+      q('.edit').hidden=openId!==s.id;q('.open').setAttribute('aria-expanded',openId===s.id);
+      const a=document.activeElement;
+      if(a!==q('.et'))q('.et').value=s.title;
+      if(a!==q('.en')&&q('.en').value!==(s.notes||''))q('.en').value=s.notes||'';
+      q('.part').value=s.part;
+    });
+  }
+  const al=ALBUMS[view-1];
+  document.body.className='a'+view;$('name').textContent=al.title+' '+al.second;$('tag').textContent=al.tag;
+  document.querySelectorAll('#albums button').forEach((b,i)=>b.setAttribute('aria-pressed',i===view-1));
+  $('mix').setAttribute('aria-pressed',mix);
+  const on=!audio.paused&&live;
+  $('set').classList.toggle('on',!!on&&songs.find(x=>x.id===live)?.part===view);$('play').innerHTML=on?PAUSE:PLAY;$('play').setAttribute('aria-label',on?'Pause':'Play');
+  $('many').classList.toggle('need',!files.size);
+  status();paintAll();
+}
+
+/* sleeves */
+const pics={};
+function paint(cv,al){
+  const c=cv.getContext('2d'),W=2400,M=130,bg=pics[al.img];
+  c.setTransform(cv.width/W,0,0,cv.width/W,0,0);
+  c.fillStyle='#000';c.fillRect(0,0,W,W);
+  const A=1730; // square: finished square artwork, centred, songs under it
+  if(bg){c.imageSmoothingQuality='high';al.square?c.drawImage(bg,(W-A)/2,0,A,A*bg.height/bg.width):c.drawImage(bg,0,0,W,W*bg.height/bg.width)}
+  if(al.own||al.square){ // finished artwork that carries its own title: shown whole, songs under it
+    let y0=2070,room=330;
+    if(al.square){
+      y0=2025;room=400;
+      c.fillStyle=al.bolt;c.font='150px Jersey';c.fillText(al.second,M,1900);
+      c.fillStyle='#fff';c.font='110px Jersey';c.textAlign='right';c.fillText(al.tag,W-M,1900);c.textAlign='left';
+    }else{c.fillStyle='#fff';c.font='110px Jersey';c.fillText(al.tag,M,1940)}
+    const own=sorted().filter(s=>s.part===al.part),r=Math.max(1,Math.ceil(own.length/2)),st=Math.min(120,room/r),z=Math.round(st*.98);
+    own.forEach((s,i)=>{
+      const x=i>=r?W/2+60:M,y=y0+(i%r)*st;let q=z;
+      c.font=z+'px Jersey';c.fillStyle=al.bolt;c.fillText(i+1,x,y);c.fillStyle='#fff';
+      while(c.measureText(s.title).width>W/2-M-190&&q>30)c.font=(q-=4)+'px Jersey';
+      c.fillText(s.title,x+110,y);
+    });
+    return;
+  }
+  const w=al.whole; // whole: the full picture stays clear, title under it
+  if(!w){const g=c.createLinearGradient(0,980,0,1690);g.addColorStop(0,'#0000');g.addColorStop(.55,'#000b');g.addColorStop(1,'#000');c.fillStyle=g;c.fillRect(0,980,W,W)}
+  const fit=(t,max,size,f='Jersey')=>{do{c.font=size+'px '+f;size-=4}while(c.measureText(t).width>max&&size>30)};
+  c.textBaseline='alphabetic';c.fillStyle='#fff';
+  fit(al.title,W-2*M,w?340:430,al.font);c.fillText(al.title,M-8,w?1655:1610);
+  c.fillStyle=al.bolt;fit(al.second,1330,220,al.font);c.fillText(al.second,M,1835);
+  c.fillStyle='#fff';c.textAlign='right';fit(al.tag,700,120);c.fillText(al.tag,W-M,1835);c.textAlign='left';
+  fit(ARTIST,700,150,al.font);
+  if(w){c.textAlign='right';c.fillText(ARTIST,W-M,1655);c.textAlign='left'}
+  else{c.shadowColor='#000';c.shadowBlur=30;c.fillText(ARTIST,M,230);c.shadowBlur=0;c.shadowColor='#0000'}
+  const all=sorted().filter(s=>s.part===al.part),rows=Math.max(1,Math.ceil(all.length/2)),step=Math.min(130,390/rows),sz=Math.round(step*.98);
+  all.forEach((s,i)=>{
+    const x=i>=rows?W/2+60:M,y=2000+(i%rows)*step;
+    c.font=sz+'px Jersey';c.fillStyle=al.bolt;c.fillText(i+1,x,y);
+    c.fillStyle='#fff';fit(s.title,W/2-M-190,sz);c.fillText(s.title,x+110,y);
+  });
+}
+let last='';
+function paintAll(force){
+  const key=view+JSON.stringify(sorted().map(s=>[s.part,s.title]));
+  if(key===last&&!force)return;last=key;
+  paint($('cover'),ALBUMS[view-1]);
+  document.querySelectorAll('#albums canvas').forEach((c,i)=>paint(c,ALBUMS[i]));
+}
+ALBUMS.forEach(a=>{
+  const b=document.createElement('button'),c=document.createElement('canvas');
+  c.width=c.height=220;b.append(c,a.title+' '+a.second.replace('Sigmatiserie ',''));b.setAttribute('aria-label',a.title+' '+a.second+', '+a.tag);
+  b.onclick=()=>show(a.part);$('albums').append(b);
+});
+
+/* player */
+const mmss=t=>isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'0:00';
+function lost(id){
+  const s=songs.find(x=>x.id===id);live=null;files.delete(id);
+  problem='The audio of '+(s?s.title:'this song')+' cannot be read. Tap Add music to load it again (MP3 or WAV works best).';draw();
+}
+/* lock screen, Control Center, headphones and car: song, artist, album, cover and buttons */
+const arts={};
+function art(al){
+  const bg=pics[al.img];if(!bg)return null;
+  if(arts[al.img])return arts[al.img];
+  const c=document.createElement('canvas'),N=c.width=c.height=512,x=c.getContext('2d'),w=bg.width,H=bg.height;
+  if(al.own){ // wide cover with its own title: whole picture, over an enlarged dark copy
+    const m=Math.min(w,H);x.drawImage(bg,0,0,m*.5,m*.5,0,0,N,N);x.fillStyle='#0008';x.fillRect(0,0,N,N);
+    x.drawImage(bg,0,(N-N*H/w)/2,N,N*H/w);
+  }else{const m=Math.min(w,H);x.drawImage(bg,(w-m)*(al.whole?.62:.5),0,m,m,0,0,N,N)}
+  return arts[al.img]=c.toDataURL('image/jpeg',.88);
+}
+function nowPlaying(s){
+  if(!('mediaSession' in navigator)||!s)return;
+  try{
+    const al=ALBUMS[s.part-1],src=art(al);
+    navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:ARTIST,album:al.title+' '+al.second,artwork:src?[{src,sizes:'512x512',type:'image/jpeg'}]:[]});
+  }catch(e){}
+}
+if('mediaSession' in navigator)for(const [k,f] of [['play',()=>live&&start(live)],['pause',()=>audio.pause()],['previoustrack',()=>skip(-1)],['nexttrack',()=>skip(1)],['seekto',e=>{audio.currentTime=e.seekTime}]])
+  try{navigator.mediaSession.setActionHandler(k,f)}catch(e){}
+let turn=0;
+async function start(id){
+  const s=songs.find(x=>x.id===id),my=++turn;
+  problem='';
+  if(live!==id){
+    audio.pause();live=null;
+    step('reading',s);
+    try{
+      const b=files.get(id)||await readAudio(id);
+      if(my!==turn)return; // another song was tapped meanwhile
+      if(!b.byteLength)throw 0;
+      bytes=b.byteLength;step('opening',s);
+      const old=url;url=URL.createObjectURL(new Blob([b],{type:TYPES[(s.file||'').split('.').pop().toLowerCase()]||'audio/mpeg'}));
+      live=id;audio.src=url;if(old)URL.revokeObjectURL(old);
+    }catch(e){stepDone();return lost(id)}
+  }
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){} // sound even with the silent switch on
+  audio.muted=false;audio.volume=1;
+  step('starting',s);nowPlaying(s);show(s.part);
+  audio.play().catch(e=>{
+    stepDone();
+    if(e.name==='AbortError')return;
+    if(e.name==='NotAllowedError'){problem='Tap play once more to start the song.';return draw()}
+    lost(id);
+  });
+  draw();
+}
+const loaded=()=>{
+  const l=sorted().filter(s=>files.has(s.id));
+  if(!mix)return l;
+  for(const s of l)if(!order.includes(s.id))order.splice(Math.floor(Math.random()*(order.length+1)),0,s.id);
+  return order.map(id=>l.find(s=>s.id===id)).filter(Boolean);
+};
+$('mix').onclick=()=>{
+  mix=!mix;order=[];
+  if(mix&&audio.paused){const l=loaded();if(l.length)start(l[0].id);else{mix=false;problem='Tap Add music first, then mix all the albums.'}}
+  draw();
+};
+const noAudio=()=>{const a=ALBUMS[view-1];problem='No song to play in '+a.title+' '+a.second+' yet. Tap a song to choose its file.';status();$('status').scrollIntoView({block:'nearest'})};
+function skip(d){const l=loaded();if(!l.length)return noAudio();const i=l.findIndex(s=>s.id===live);start(l[(i+d+l.length)%l.length].id)}
+function toggle(){if(live&&files.has(live))audio.paused?start(live):audio.pause();else{const f=!mix&&loaded().find(s=>s.part===view);f?start(f.id):mix?skip(1):noAudio()}}
+$('play').onclick=$('disc').onclick=toggle;$('next').onclick=()=>skip(1);$('prev').onclick=()=>skip(live?-1:1);
+audio.onplay=audio.onpause=draw;
+audio.addEventListener('playing',()=>{if(live)nowPlaying(songs.find(x=>x.id===live))});
+audio.onended=()=>{if(!live)return;const l=loaded(),i=l.findIndex(s=>s.id===live);if(l[i+1])start(l[i+1].id);else{live=null;draw()}};
+audio.ontimeupdate=()=>{$('cur').textContent=mmss(audio.currentTime);$('dur').textContent=mmss(audio.duration);if(!dragging&&audio.duration)$('pos').value=audio.currentTime/audio.duration*1000};
+audio.onloadedmetadata=()=>{$('pos').disabled=!isFinite(audio.duration);audio.ontimeupdate()};
+$('pos').oninput=()=>{dragging=true};$('pos').onchange=e=>{dragging=false;if(audio.duration)audio.currentTime=e.target.value/1000*audio.duration};
+
+/* crash note: the last step is written down before it runs, so a crash can be found on the next visit */
+let safe=0,bytes=0;
+function step(name,s){try{localStorage.setItem('step',JSON.stringify({step:name,song:s?.title||'',size:bytes,build:13,at:new Date().toISOString()}))}catch(e){}}
+function stepDone(){clearTimeout(safe);safe=0;try{localStorage.removeItem('step')}catch(e){}}
+audio.addEventListener('playing',()=>{if(!live)return;const s=songs.find(x=>x.id===live);step('playing',s);clearTimeout(safe);safe=setTimeout(stepDone,8000)});
+audio.addEventListener('pause',()=>{if(live)stepDone()});addEventListener('pagehide',stepDone);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stepDone()});
+
+/* loading audio */
+function pick(id){target=id;$('file').value='';$('file').click()}
+async function saveAudio(id,bytes){await idbReady;await idbDo('readwrite',o=>o.put(bytes,id))}
+async function readAudio(id){await idbReady;const v=await idbDo('readonly',o=>o.get(id));if(!v||!v.byteLength)throw Error('gone');return v}
+const TYPES={mp3:'audio/mpeg',wav:'audio/wav',m4a:'audio/mp4',aac:'audio/aac',ogg:'audio/ogg',opus:'audio/ogg',flac:'audio/flac',aif:'audio/aiff',aiff:'audio/aiff',caf:'audio/x-caf',mp4:'audio/mp4',mov:'audio/mp4'};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function keep(s,f){
+  const name=f.name;let b;
+  $('status').textContent='Loading '+name+'…';
+  try{b=await f.arrayBuffer();if(!b.byteLength)throw 0}
+  catch(e){problem='Could not read '+name+'. If it is in iCloud or Drive, download it to the phone first, then choose it again.';status();return}
+  problem='';
+  if(live===s.id){audio.pause();live=null}
+  try{await saveAudio(s.id,b);files.set(s.id,null)}
+  catch(e){files.set(s.id,b);problem='No room to keep '+name+' on this phone. It plays until you close the page.'}
+  put(s,{file:name.slice(0,120)});
+}
+$('file').onchange=e=>{const f=e.target.files[0],s=songs.find(x=>x.id===target);if(f&&s)keep(s,f).then(()=>files.has(s.id)&&start(s.id))};
+$('many').onclick=()=>{$('files').value='';$('files').click()};
+$('files').onchange=async e=>{
+  const picked=[...e.target.files];
+  for(let i=0;i<50&&!ready;i++)await sleep(200); // wait for the song list, so files find their titles
+  for(const f of picked){
+    const base=f.name.replace(/\.[^.]+$/,''),b=norm(base);
+    const s=songs.find(x=>x.file&&norm(x.file)===norm(f.name.slice(0,120)))||sorted().filter(x=>!files.has(x.id)&&norm(x.title)&&b.includes(norm(x.title))).sort((a,c)=>c.title.length-a.title.length)[0]||create(base.slice(0,60),view);
+    await keep(s,f);
+  }
+};
+
+/* add, remove */
+function create(title,part){const s={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title,part,n:nextN(part),made:false,notes:'',file:''};songs.push(s);put(s,{});return s}
+$('add').onsubmit=e=>{e.preventDefault();const v=$('new-title').value.trim();if(!v)return $('new-title').focus();create(v,view);$('new-title').value=''};
+let drop=null;
+function remove(s){
+  if(drop)drop();
+  if(live===s.id){audio.pause();live=null}
+  songs=songs.filter(x=>x!==s);write('songs/'+s.id,null);openId=null;draw();
+  const t=$('toast');t.firstElementChild.textContent=s.title+' removed';t.hidden=false;
+  const end=()=>{clearTimeout(timer);t.hidden=true;drop=null};
+  drop=()=>{end();files.delete(s.id);idbDo('readwrite',o=>o.delete(s.id)).catch(()=>{})};
+  const timer=setTimeout(()=>drop&&drop(),8000);
+  t.lastElementChild.onclick=()=>{end();songs.push(s);put(s,{})};
+}
+
+/* the list (titles, lyrics, ticks) lives on this phone */
+const LIST='kenos-list';
+const local=(()=>{
+  let data={},cb=null;
+  try{data=JSON.parse(localStorage.getItem(LIST))||{}}catch(e){}
+  const tell=()=>cb?.({docs:Object.entries(data).map(([id,v])=>({id,data:()=>v}))});
+  const save=()=>{localStorage.setItem(LIST,JSON.stringify(data));tell()};
+  return {all:()=>data,replace:d=>{data=d;save()},
+    collection:()=>({onSnapshot:f=>{cb=f;tell()}}),
+    doc:p=>{const id=p.split('/')[1];return p.startsWith('songs/')?{set:async v=>{data[id]=v;save()},delete:async()=>{delete data[id];save()}}:{set:async()=>{},delete:async()=>{}}}};
+})();
+const use=async()=>local;
+$('restore').onclick=()=>{$('listfile').value='';$('listfile').click()};
+$('listfile').onchange=async e=>{
+  try{
+    const d=JSON.parse(await e.target.files[0].text()),s=d.songs;
+    if(!s||typeof s!=='object'||!Object.values(s).every(v=>typeof v.title==='string'))throw 0;
+    local.replace({...local.all(),...s});problem='Your list is back: '+Object.keys(s).length+' songs. Now tap Add music.';
+  }catch(x){problem='That is not a playlist backup. Choose the file named Kenos playlist backup.'}
+  status();scrollTo(0,0);
+};
+$('backup').onclick=async()=>{
+  const f=new File([JSON.stringify({app:'kenos-playlist',songs:local.all()})],'Kenos playlist backup.json',{type:'application/json'});
+  try{if(navigator.canShare?.({files:[f]}))return await navigator.share({files:[f]})}catch(e){return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();
+};
+const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+if(!standalone&&!sessionStorage.getItem('anyway')){document.documentElement.classList.add('web');$('install').hidden=false}
+$('anyway').onclick=()=>{sessionStorage.setItem('anyway',1);document.documentElement.classList.remove('web');$('install').hidden=true};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
+navigator.storage?.persist?.().catch(()=>{});
+
+/* start */
+draw();
+Promise.all([...new Set(ALBUMS.map(a=>a.img))].map(n=>fetch(n).then(r=>r.blob()).then(b=>createImageBitmap(b)).then(b=>{pics[n]=b;paintAll(true)}).catch(()=>{})).concat(['Jersey','Gothic'].map(f=>document.fonts.load('100px '+f).catch(()=>{})))).then(()=>paintAll(true));
+idbReady.then(async()=>{try{for(const k of await idbDo('readonly',o=>o.getAllKeys()))if(!files.has(k))files.set(k,null);draw()}catch(e){}}); // null: saved here, read when played
+use('db').then(d=>{
+  if(!d){ready=true;problem='Not connected: your list cannot be saved right now. Close the page and open it again from Claude.';return draw()}
+  db=d;
+  const slow=setTimeout(()=>{if(!ready){problem='Still loading. Check your connection.';status()}},10000);
+  const fail=()=>{clearTimeout(slow);problem='Your list could not load. Reopen the page.';status()};
+  db.collection('songs').onSnapshot(sn=>{
+    clearTimeout(slow);const first=!ready;if(first)problem='';ready=true;
+    const old=new Map(songs.map(s=>[s.id,s]));
+    songs=sn.docs.map(x=>{const v=x.data(),id=x.id,o=old.get(id),m={id,title:String(v.title||'Untitled'),part:ALBUMS[v.part-1]?v.part:1,n:+v.n||0,made:!!v.made,notes:String(v.notes||''),file:String(v.file||'')};
+      if(o&&timers['t'+id])m.title=o.title;if(o&&timers['n'+id])m.notes=o.notes;return m});
+    if(first&&crash)db.doc('diag/last').set({...crash,agent:navigator.userAgent.slice(0,200)}).catch(()=>{});
+    if(first)for(const [p,d] of waiting){ // made while connecting
+      const id=p.slice(6),k=songs.findIndex(x=>x.id===id);waiting.delete(p);
+      if(d){const m={...(songs[k]||{}),...d,id};k<0?songs.push(m):songs[k]=m}else if(k>=0)songs.splice(k,1);
+      write(p,d);
+    }
+    draw();
+  },fail);
+});
+}
+</script>
+</body>
+</html>

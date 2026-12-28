@@ -39,17 +39,12 @@ svg{display:block;fill:currentColor}
 </head>
 <body>
 <style>
-#install{max-width:520px;margin:auto;padding:40px 20px;text-align:center}
-#install img{width:150px;height:150px;border-radius:32px}
-#install h1{font-size:44px;margin:20px 0 8px}
-#install ol{border:0;text-align:left;list-style:decimal;padding-left:26px;margin:24px 0;font-size:19px}
-#install li{border:0;padding:8px 0}
-.web .hero,.web main{display:none}
+#install{display:flex;gap:12px;align-items:center;padding:10px 16px;background:#24183d}
+#install img{width:44px;height:44px;border-radius:10px;flex:none}
+#install p{margin:0;flex:1;font-size:15px;line-height:1.35}
+#install button{flex:none;padding:0 12px;color:#cdb6ff}
 </style>
-<section id="install" hidden><img src="icon-512.png" alt=""><h1>Kenos playlist</h1><p>Put it on your Home Screen. Then it works without internet and keeps your music.</p>
-<ol><li>In Safari, tap the Share button (the square with an arrow)</li><li>Tap Add to Home Screen, then Add</li><li>Open Kenos from your Home Screen</li></ol>
-<p class="hint">Add your music only in the Home Screen app. Music added here in the browser would not follow.</p>
-<button class="line" id="anyway">Use it here anyway</button></section>
+<section id="install" hidden><img src="icon-192.png" alt=""><p>To keep your music: tap Share, then Add to Home Screen, and add the music in that app.</p><button id="anyway">Hide</button></section>
 
 <style>
 .hero{position:relative;padding:28px 0 8px}
@@ -382,9 +377,10 @@ async function saveAudio(id,bytes){await idbReady;await idbDo('readwrite',o=>o.p
 async function readAudio(id){await idbReady;const v=await idbDo('readonly',o=>o.get(id));if(!v||!v.byteLength)throw Error('gone');return v}
 const TYPES={mp3:'audio/mpeg',wav:'audio/wav',m4a:'audio/mp4',aac:'audio/aac',ogg:'audio/ogg',opus:'audio/ogg',flac:'audio/flac',aif:'audio/aiff',aiff:'audio/aiff',caf:'audio/x-caf',mp4:'audio/mp4',mov:'audio/mp4'};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let upto='';
 async function keep(s,f){
   const name=f.name;let b;
-  $('status').textContent='Loading '+name+'…';
+  $('status').textContent='Adding '+name+upto+'…';
   try{b=await f.arrayBuffer();if(!b.byteLength)throw 0}
   catch(e){problem='Could not read '+name+'. If it is in iCloud or Drive, download it to the phone first, then choose it again.';status();return}
   problem='';
@@ -398,7 +394,9 @@ $('many').onclick=()=>{$('files').value='';$('files').click()};
 $('files').onchange=async e=>{
   const picked=[...e.target.files];
   for(let i=0;i<50&&!ready;i++)await sleep(200); // wait for the song list, so files find their titles
+  let done=0;
   for(const f of picked){
+    upto=picked.length>1?' ('+ ++done+' of '+picked.length+')':'';
     const base=f.name.replace(/\.[^.]+$/,''),b=norm(base);
     const s=songs.find(x=>x.file?norm(x.file)===norm(f.name.slice(0,120)):x.h&&x.h===code(f.name.slice(0,120)))||sorted().filter(x=>!files.has(x.id)&&norm(x.title)&&b.includes(norm(x.title))).sort((a,c)=>c.title.length-a.title.length)[0]||create(base.slice(0,60),view);
     await keep(s,f);
@@ -455,8 +453,8 @@ $('backup').onclick=async()=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();
 };
 const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
-if(!standalone&&!sessionStorage.getItem('anyway')){document.documentElement.classList.add('web');$('install').hidden=false}
-$('anyway').onclick=()=>{sessionStorage.setItem('anyway',1);document.documentElement.classList.remove('web');$('install').hidden=true};
+$('install').hidden=!!standalone||!!sessionStorage.getItem('anyway');
+$('anyway').onclick=()=>{sessionStorage.setItem('anyway',1);$('install').hidden=true};
 if('serviceWorker' in navigator){
   const had=navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&audio.paused)location.reload()}); // show a new version at once

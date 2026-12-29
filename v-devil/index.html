@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Russo+One&family=VT323&display=swap">
-<link rel="stylesheet" href="general.css?v=20261229b">
+<link rel="stylesheet" href="general.css?v=20261229c">
 
 <!-- sign-in gate: nobody reaches the site without an account -->
 <div class="gate" id="gate">
@@ -588,14 +588,14 @@ they crush my heart destroy my body  just like a lego
       <div class="scene" id="scene-album">
         <img class="fill nd-back" src="news-new-danger.jpg" alt="">
       </div>
-      <div class="scene" id="scene-kix"><img class="kix-banner" src="kix-logo.png" alt=""></div>
+      <div class="scene" id="scene-kix"><video class="fill gifv" id="gif-vid" src="news-gif.mp4" poster="news-gif.jpg" muted loop playsinline autoplay preload="auto" disablepictureinpicture></video></div>
     </div>
     <img class="banner" src="banner-frame.webp" alt="">
     <a class="ann-enter" id="ann-enter" href="https://ultimatelifeform2306-pixel.github.io/Album-Future-zatake/quartier-crugaz/" target="_blank" rel="noopener" hidden><i class="stk" aria-hidden="true"></i> ENTER</a>
     <div class="heads">
       <p class="head on ps27-head" id="head-madara"><b class="h1 ps27-t">PANEL SEWI FOR 2027</b><span class="h2">SADLY 😢</span></p>
       <p class="head nd-head" id="head-album"><b class="h1 nd-t">THE SONGS WHO GONNA BE</b><span class="h2">IN NEW DANGER</span></p>
-      <p class="head" id="head-kix"><b class="h1 kix-t">THE KIX WILL START</b><span class="h2">WORKING IN NOVEMBER</span></p>
+      <p class="head" id="head-kix"></p>
       <p class="head" id="head-kenos"><b class="h1 blue">NEW DANGER 2025</b><span class="h2">GONNA DROP OUT SOON</span><span class="h3 kenos-tag">KENOS</span></p>
     </div>
   </div>
@@ -2351,7 +2351,8 @@ $("demo-story").onclick = () => {
 // Banner swap: Madara clip -> Kenos picture -> album cover (red frame, reaper, sound) -> again.
 // Each scene brings its own headline in with the same 16-bit switch.
 (() => {
-  const SCENES = [{ id: "madara", ms: 11300 }, { id: "kenos", ms: 5500 }, { id: "album", ms: 15200 }, { id: "kix", ms: 6500 }];
+  const SCENES = [{ id: "madara", ms: 11300 }, { id: "kenos", ms: 5500 }, { id: "album", ms: 15200 }, { id: "kix", ms: 10000 }]; // "kix" is now the looping animated clip
+  const gif = $("gif-vid"); gif.muted = true; gif.defaultMuted = true;
   let i = 0;
   const v = { currentTime: 0 }, av = { muted: true, currentTime: 0, play: () => Promise.resolve(), pause() {} }, slot = document.querySelector(".slot"), news = document.querySelector(".news");
   const scene = id => $("scene-" + id), head = id => $("head-" + id);
@@ -2367,6 +2368,8 @@ $("demo-story").onclick = () => {
     const from = SCENES[i].id; i = (i + 1) % SCENES.length; const to = SCENES[i].id;
     if (to === "madara") { try { v.currentTime = 0; } catch (_) {} dispatchEvent(new Event("news-restart")); }
     // the New Danger track list (in place of the Madara album) needs no red frame, sound or ENTER link
+    if (to === "kix") { try { gif.currentTime = 0; } catch (_) {} gif.play().catch(() => {}); }
+    if (from === "kix") setTimeout(() => gif.pause(), 700);
     [scene(from), head(from)].forEach(el => { el.classList.remove("on", "in"); el.classList.add("out"); });
     [scene(to), head(to)].forEach(el => { el.classList.remove("out"); el.classList.add("in"); });
     slot.classList.remove("flash"); void slot.offsetWidth; slot.classList.add("flash");

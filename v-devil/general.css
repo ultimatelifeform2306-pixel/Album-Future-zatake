@@ -1643,3 +1643,8 @@ html.ig-open .ig, html.ig-open .igp, html.ig-open .igh, html.vd-open #vdeos, .vd
 .scene .fill.ps27 { object-fit: cover; object-position: 50% 0%; }
 #head-madara.ps27-head { left: 25%; right: 25%; width: auto; top: 58.5%; height: 22%; display: grid; }
 .head .h1.ps27-t { font-size: 4.4cqw; color: #ffd75a; -webkit-text-stroke: .25cqw #3a2400; filter: drop-shadow(.3cqw .3cqw 0 #000) drop-shadow(0 0 .7cqw rgba(255,200,80,.8)); }
+
+/* home banner: New Danger track list in place of the Madara album */
+.scene .fill.nd-back { object-fit: cover; object-position: 50% 0%; }
+#head-album.nd-head { top: 9%; height: 15%; left: 18%; right: 18%; }
+.head .h1.nd-t { font-size: 3.1cqw; color: #f3e6ff; -webkit-text-stroke: .22cqw #2a0a5e; filter: drop-shadow(.3cqw .3cqw 0 #12063a) drop-shadow(0 0 .8cqw rgba(166,64,255,.9)); }

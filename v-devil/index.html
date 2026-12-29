@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Russo+One&family=VT323&display=swap">
-<link rel="stylesheet" href="general.css?v=20261229c">
+<link rel="stylesheet" href="general.css?v=20261229d">
 
 <!-- sign-in gate: nobody reaches the site without an account -->
 <div class="gate" id="gate">
@@ -1557,6 +1557,9 @@ document.addEventListener("click", e => {
   try { history.replaceState(null, "", "#" + a.dataset.tab); } catch (_) {}
   window.scrollTo({ top: 0 });
 });
+// Solo Yours app: the page's link ending in #yours-app opens straight into Yours, without the website
+const YOURS_SOLO = location.hash === "#yours-app";
+if (YOURS_SOLO) { document.documentElement.classList.add("yours-solo"); document.title = "Yours"; }
 // A hand-off from the Claude link: your V-Devil account (and creator key) arrive in the address, are saved here, then leave the address
 (() => {
   const h = location.hash; if (!/[#&]acct=/.test(h)) return;
@@ -3262,7 +3265,8 @@ document.querySelectorAll(".addon").forEach(el => el.querySelector(".addon-buy")
   // ---- opening and leaving the app (it covers the whole website) ----
   const app = $("ig");
   function enterApp() { document.documentElement.classList.add("ig-open"); go(tab); }
-  function leaveApp() { document.documentElement.classList.remove("ig-open"); closeComments(true); closeChat(); closePosts(true); closeView(); closeEditor(); closeStories(); show("home"); try { history.replaceState(null, "", "#home"); } catch (_) {} }
+  function leaveApp() {
+    if (document.documentElement.classList.contains("yours-solo")) return; document.documentElement.classList.remove("ig-open"); closeComments(true); closeChat(); closePosts(true); closeView(); closeEditor(); closeStories(); show("home"); try { history.replaceState(null, "", "#home"); } catch (_) {} }
   $("ig-back").onclick = leaveApp;
   new MutationObserver(() => { if (!$("yours").hidden) enterApp(); else document.documentElement.classList.remove("ig-open"); }).observe($("yours"), { attributes: true, attributeFilter: ["hidden"] });
   if (!$("yours").hidden) enterApp();
@@ -4262,6 +4266,7 @@ document.querySelectorAll(".addon").forEach(el => el.querySelector(".addon-buy")
 
 // Logged in before on this device (until LOG OUT): open the site straight away
 (() => {
+  if (YOURS_SOLO) { $("gate").hidden = true; $("site").inert = false; show("yours"); return; } // the solo app needs no website account: Yours knows you from Claude
   let s = null; try { s = localStorage.getItem(SESSION); } catch (_) {}
   const all = loadAccounts();
   if (s && !all[s]) s = Object.keys(all).find(e => all[e].username === s) || null; // older sessions kept the name

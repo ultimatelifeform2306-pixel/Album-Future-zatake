@@ -1,0 +1,3 @@
+ai/*           DeepFilterNet3 by Hendrik Schroeter, MIT / Apache-2.0 - https://github.com/Rikorose/DeepFilterNet
+               WebAssembly build from @workadventure/noise-suppression, MIT, Copyright (c) 2026 WorkAdventure
+lame.min.js    lamejs 1.2.1, LGPL-3.0 - https://github.com/zhuker/lamejs

@@ -1650,3 +1650,8 @@ html.ig-open .ig, html.ig-open .igp, html.ig-open .igh, html.vd-open #vdeos, .vd
 .head .h1.nd-t { font-size: 3.1cqw; color: #f3e6ff; -webkit-text-stroke: .22cqw #2a0a5e; filter: drop-shadow(.3cqw .3cqw 0 #12063a) drop-shadow(0 0 .8cqw rgba(166,64,255,.9)); }
 /* home banner: the looping animated clip in place of the Kix banner */
 .scene .fill.gifv { object-fit: cover; object-position: 50% 40%; }
+
+/* Solo Yours app (#yours-app): no way back to the website, nothing of the website behind */
+html.yours-solo #ig-back { visibility: hidden; }
+html.yours-solo .snow, html.yours-solo body::before { display: none; }
+html.yours-solo, html.yours-solo body { background: #000; }

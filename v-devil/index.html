@@ -588,7 +588,7 @@ they crush my heart destroy my body  just like a lego
       <div class="scene" id="scene-album">
         <img class="fill nd-back" src="news-new-danger.jpg" alt="">
       </div>
-      <div class="scene" id="scene-kix"><video class="fill gifv" id="gif-vid" src="news-gif.mp4" poster="news-gif.jpg" muted loop playsinline autoplay preload="auto" disablepictureinpicture></video></div>
+      <div class="scene" id="scene-kix"><img class="fill gifv" id="gif-vid" src="news-gif.webp" alt=""></div>
     </div>
     <img class="banner" src="banner-frame.webp" alt="">
     <a class="ann-enter" id="ann-enter" href="https://ultimatelifeform2306-pixel.github.io/Album-Future-zatake/quartier-crugaz/" target="_blank" rel="noopener" hidden><i class="stk" aria-hidden="true"></i> ENTER</a>
@@ -2352,7 +2352,7 @@ $("demo-story").onclick = () => {
 // Each scene brings its own headline in with the same 16-bit switch.
 (() => {
   const SCENES = [{ id: "madara", ms: 11300 }, { id: "kenos", ms: 5500 }, { id: "album", ms: 15200 }, { id: "kix", ms: 10000 }]; // "kix" is now the looping animated clip
-  const gif = $("gif-vid"); gif.muted = true; gif.defaultMuted = true;
+
   let i = 0;
   const v = { currentTime: 0 }, av = { muted: true, currentTime: 0, play: () => Promise.resolve(), pause() {} }, slot = document.querySelector(".slot"), news = document.querySelector(".news");
   const scene = id => $("scene-" + id), head = id => $("head-" + id);
@@ -2368,8 +2368,7 @@ $("demo-story").onclick = () => {
     const from = SCENES[i].id; i = (i + 1) % SCENES.length; const to = SCENES[i].id;
     if (to === "madara") { try { v.currentTime = 0; } catch (_) {} dispatchEvent(new Event("news-restart")); }
     // the New Danger track list (in place of the Madara album) needs no red frame, sound or ENTER link
-    if (to === "kix") { try { gif.currentTime = 0; } catch (_) {} gif.play().catch(() => {}); }
-    if (from === "kix") setTimeout(() => gif.pause(), 700);
+    // the clip is an animated picture (like a GIF): it plays by itself, even in Low Power Mode
     [scene(from), head(from)].forEach(el => { el.classList.remove("on", "in"); el.classList.add("out"); });
     [scene(to), head(to)].forEach(el => { el.classList.remove("out"); el.classList.add("in"); });
     slot.classList.remove("flash"); void slot.offsetWidth; slot.classList.add("flash");

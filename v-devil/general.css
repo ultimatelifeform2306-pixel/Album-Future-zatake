@@ -1638,3 +1638,8 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -2; pointer-even
 html.ig-open .ig, html.ig-open .igp, html.ig-open .igh, html.vd-open #vdeos, .vd-sv { touch-action: pan-x pan-y; }
 .ig-zoom-shade { position: fixed; inset: 0; z-index: 140; background: #000; opacity: 0; pointer-events: none; }
 .ig-zoom-clone { position: fixed; z-index: 141; object-fit: contain; pointer-events: none; will-change: transform; border-radius: 0; }
+
+/* home banner: Panel Sewi Vol 2 for 2027 */
+.scene .fill.ps27 { object-fit: cover; object-position: 50% 0%; }
+#head-madara.ps27-head { left: 25%; right: 25%; width: auto; top: 58.5%; height: 22%; display: grid; }
+.head .h1.ps27-t { font-size: 4.4cqw; color: #ffd75a; -webkit-text-stroke: .25cqw #3a2400; filter: drop-shadow(.3cqw .3cqw 0 #000) drop-shadow(0 0 .7cqw rgba(255,200,80,.8)); }

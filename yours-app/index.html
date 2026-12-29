@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yours</title>
+<meta name="claude:search" content="Yours, a dark photo and video sharing app in the style of Instagram, on its own. People post photos, videos and 24-hour stories, like and comment, chat with friends and watch posts in a full-screen feed. It opens straight into the app, full screen, with a lion logo.">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; min-width: 0; }
+  html, body { margin: 0; height: 100%; background: #000; color: #f5f5f5; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+  body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  #app { height: 100vh; height: 100dvh; }
+  .fallback { height: 100%; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; }
+  .fallback b { font-size: 34px; font-style: italic; font-family: "Brush Script MT", "Segoe Script", cursive; }
+  .fallback a { padding: 12px 22px; border-radius: 22px; background: linear-gradient(135deg, #8a2cff, #c04bff); color: #fff; font-weight: 700; text-decoration: none; }
+  .fallback small { color: #9a9aa2; max-width: 320px; }
+</style>
+</head>
+<body>
+<div id="app" title="Yours">
+  <div class="fallback">
+    <b>Yours</b>
+    <a href="https://claude.ai/artifact/NDGANuakzBKfWpB7ewADp9#yours-app">Open Yours</a>
+    <small>Yours is loading. If it doesn't appear, tap Open Yours.</small>
+  </div>
+</div>
+<script type="module">
+{
+  const embed = await window.claude?.use?.("embed");
+  await embed?.render?.(document.getElementById("app"), { server: "Artifacts", tool: "render_artifact", input: { slug: "https://claude.ai/artifact/NDGANuakzBKfWpB7ewADp9#yours-app" }, theme: "dark" });
+}
+</script>
+</body>
+</html>
